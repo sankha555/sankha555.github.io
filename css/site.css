@@ -1,0 +1,76 @@
+/* Shared look of the site (sidebar, links, headings).
+   The older pages (index, experience, courses, awards) still carry a copy of
+   these rules inline; newer pages (resources, blog) use this file instead. */
+
+body {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 300;
+    color: #444;
+    background-color: whitesmoke;
+}
+
+.name {
+    font-size: 2.0rem;
+    color: #333;
+}
+
+a {
+    color: #003d83;
+    font-weight: 400;
+}
+
+a:hover {
+    text-decoration: none;
+    color: #1f62cc;
+    transition: 0.2s;
+}
+
+.about {
+    font-size: 1rem;
+}
+
+.header-1 {
+    font-size: 1.8rem;
+    color: #444;
+}
+
+.thisauthor {
+    color: #006400;
+}
+
+.papertitle {
+    font-weight: 400;
+    color: #003d83;
+}
+
+.menulink {
+    color: #002147;
+    font-size: 1.1rem;
+    font-weight: 300;
+}
+
+.menulink:hover {
+    color: #1f62cc;
+    transition: 0.2s;
+}
+
+.menulink.active {
+    font-weight: 400;
+}
+
+@media (min-width: 768px) {
+    .fixed-posi {
+        position: fixed;
+    }
+}
+
+@media only screen and (max-width: 900px) {
+    .allstuff,
+    .allstuffp {
+        padding-top: 0px !important;
+    }
+
+    .menur {
+        padding-top: 18px !important;
+    }
+}

@@ -1,3 +1,10 @@
 {
-  "bison": "https://eprint.iacr.org/2026/1343.pdf"
+  "bison": "https://eprint.iacr.org/2026/1343.pdf",
+  "bison.pdf": "/legacy/bison.pdf",
+  "resume.pdf": "/legacy/resume.pdf",
+  "resume.htm": "/legacy/resume.htm",
+  "projects.htm": "/legacy/projects.htm",
+  "contact.htm": "/legacy/contact.htm",
+  "courses.htm": "/legacy/courses.htm",
+  "research.html": "/legacy/research.html"
 }
