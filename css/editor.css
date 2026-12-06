@@ -518,3 +518,29 @@ a:hover {
         padding: 1rem;
     }
 }
+
+/* Post address, made from the title */
+.ed-address {
+    font-size: 0.82rem;
+    color: #888;
+    margin-top: -0.35rem;
+}
+
+#address-preview {
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+    color: #555;
+}
+
+.ed-link {
+    font: inherit;
+    border: none;
+    background: none;
+    padding: 0 0 0 0.3rem;
+    color: #003d83;
+    cursor: pointer;
+}
+
+.ed-link:hover {
+    color: #1f62cc;
+    text-decoration: underline;
+}

@@ -26,7 +26,6 @@
     var ta = $('source');
     var state = {
         originalSlug: null,       // slug the post is saved under, null if new
-        slugTouched: false,       // stop deriving the slug from the title
         posts: [],                // contents of blog/posts.json
         pending: {},              // '/blog/images/..' -> { path, blob, url, uploaded }
         saved: null,              // snapshot of the last saved fields
@@ -68,6 +67,47 @@
                 seen[k] = true;
                 return true;
             });
+    }
+
+    // Short address made from the title: filler words dropped, at most five
+    // words and about 40 characters. "Zero-Knowledge Proofs: A Gentle Intro"
+    // becomes "zero-knowledge-proofs-gentle-intro".
+    var FILLER = ('a an the of and or in on at for to with from by about into via vs versus ' +
+        'is are was were be been do does how what why when which who whom its it this that ' +
+        'these those my our your their some notes note').split(' ');
+
+    function shortSlug(title) {
+        var words = M.slugify(title).split('-').filter(Boolean);
+        var kept = words.filter(function (w) { return FILLER.indexOf(w) < 0; });
+        if (!kept.length) kept = words;
+        var out = [];
+        for (var i = 0; i < kept.length && out.length < 5; i++) {
+            if (out.length && (out.join('-') + '-' + kept[i]).length > 40) break;
+            out.push(kept[i]);
+        }
+        return out.join('-').slice(0, 40).replace(/-+$/, '');
+    }
+
+    // The address a save will use: the one typed in (or already published),
+    // otherwise one made from the title.
+    function effectiveSlug(f) {
+        return f.slug || shortSlug(f.title) || ('post-' + (f.date || today()));
+    }
+
+    function updateAddress() {
+        if (mode !== 'post') return;
+        var f = fields();
+        var slug = effectiveSlug(f);
+        if (!f.slug) {
+            // Show the number a save would add if the address is already used.
+            var used = function (x) {
+                return x !== state.originalSlug && (RESERVED.indexOf(x) >= 0 ||
+                    state.posts.some(function (p) { return p.slug === x; }));
+            };
+            for (var n = 2, base = slug; used(slug); n++) slug = base + '-' + n;
+        }
+        $('address-preview').textContent = f.title || f.slug ? B.postUrl(slug) : '/blog/\u2026/';
+        $('address-edit').hidden = !$('address-field').hidden;
     }
 
     function fields() {
@@ -164,7 +204,6 @@
         $('restore-banner').hidden = false;
         $('restore-btn').onclick = function () {
             setFields(saved.fields);
-            state.slugTouched = true;
             $('restore-banner').hidden = true;
             onChange();
         };
@@ -175,6 +214,7 @@
     }
 
     function onChange() {
+        updateAddress();
         schedulePreview();
         autosave();
         updateSaveLabel();
@@ -491,7 +531,6 @@
         if (source === null) throw new Error('There is no post called "' + slug + '".');
         var parsed = M.parseFrontMatter(source);
         state.originalSlug = slug;
-        state.slugTouched = true;
         setFields({
             title: parsed.meta.title,
             slug: slug,
@@ -548,20 +587,32 @@
         if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.slug)) {
             return 'The address may only use lowercase letters, digits and single dashes.';
         }
-        if (RESERVED.indexOf(f.slug) >= 0) return '"' + f.slug + '" is reserved; pick another address.';
         if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) return 'Pick a date.';
         return null;
     }
 
     async function savePost() {
         var f = fields();
+        var typed = !!f.slug;
+        f.slug = effectiveSlug(f);
         var problem = validatePost(f);
         if (problem) { status(problem, 'err'); return; }
 
         var posts = JSON.parse((await GH.readFile('blog/posts.json')) || '[]');
-        if (f.slug !== state.originalSlug && posts.some(function (p) { return p.slug === f.slug; })) {
-            status('Another post already uses /blog/' + f.slug + '/.', 'err');
-            return;
+        var taken = function (slug) {
+            return slug !== state.originalSlug &&
+                (RESERVED.indexOf(slug) >= 0 || posts.some(function (p) { return p.slug === slug; }));
+        };
+        if (taken(f.slug)) {
+            if (typed) {
+                status(RESERVED.indexOf(f.slug) >= 0
+                    ? '/blog/' + f.slug + '/ is reserved; pick another address.'
+                    : 'Another post already uses /blog/' + f.slug + '/.', 'err');
+                return;
+            }
+            // Made from the title: add a number until it is free.
+            var base = f.slug;
+            for (var n = 2; taken(f.slug); n++) f.slug = base + '-' + n;
         }
         var previous = posts.filter(function (p) { return p.slug === state.originalSlug; })[0];
         posts = posts.filter(function (p) { return p.slug !== state.originalSlug; });
@@ -596,6 +647,8 @@
 
         var oldKey = autosaveKey();
         state.originalSlug = f.slug;
+        $('f-slug').value = f.slug;
+        updateAddress();
         try { localStorage.removeItem(oldKey); localStorage.removeItem(autosaveKey()); } catch (e) { /* ignore */ }
         history.replaceState(null, '', '/blog/edit.html?slug=' + encodeURIComponent(f.slug));
         $('mode-label').textContent = 'Editing post';
@@ -711,15 +764,17 @@
             $(id).addEventListener('input', onChange);
             $(id).addEventListener('change', onChange);
         });
-        $('f-title').addEventListener('input', function () {
-            if (!state.slugTouched) $('f-slug').value = M.slugify($('f-title').value);
-        });
-        $('f-slug').addEventListener('input', function () {
-            state.slugTouched = true;
-        });
+        $('f-title').addEventListener('input', updateAddress);
+        $('f-slug').addEventListener('input', updateAddress);
         $('f-slug').addEventListener('blur', function () {
             var v = $('f-slug').value;
             if (v) $('f-slug').value = M.slugify(v);
+            updateAddress();
+        });
+        $('address-edit').addEventListener('click', function () {
+            $('address-field').hidden = false;
+            updateAddress();
+            $('f-slug').focus();
         });
 
         $('toolbar').addEventListener('mousedown', function (e) {
@@ -821,6 +876,7 @@
             await loadPosts();
             await loadContent();
             state.saved = snapshot();
+            updateAddress();
             renderPreview();
             updateSaveLabel();
             offerRestore();

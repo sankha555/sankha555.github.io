@@ -55,11 +55,15 @@
                 <span>Title</span>
                 <input type="text" id="f-title" placeholder="Post title">
             </label>
+            <div class="ed-address" id="address-line">
+                Address: <span id="address-preview"></span>
+                <button type="button" class="ed-link" id="address-edit">change</button>
+            </div>
+            <label class="ed-field" id="address-field" hidden>
+                <span>Address <small>(leave empty to make it from the title)</small></span>
+                <span class="ed-slug"><span class="ed-slug-prefix">/blog/</span><input type="text" id="f-slug" placeholder="made-from-the-title" spellcheck="false"><span class="ed-slug-prefix">/</span></span>
+            </label>
             <div class="ed-row">
-                <label class="ed-field">
-                    <span>Address</span>
-                    <span class="ed-slug"><span class="ed-slug-prefix">/blog/</span><input type="text" id="f-slug" placeholder="post-address" spellcheck="false"><span class="ed-slug-prefix">/</span></span>
-                </label>
                 <label class="ed-field ed-date-field">
                     <span>Date</span>
                     <input type="date" id="f-date">
