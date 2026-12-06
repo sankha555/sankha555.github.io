@@ -54,10 +54,6 @@ a:hover {
     transition: 0.2s;
 }
 
-.menulink.active {
-    font-weight: 400;
-}
-
 @media (min-width: 768px) {
     .fixed-posi {
         position: fixed;
