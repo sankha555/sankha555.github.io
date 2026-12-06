@@ -1,4 +1,5 @@
 // Puts the shared left menu (/partials/sidebar.html) into the page.
+// The menu looks the same on every page; no link is highlighted.
 // Include it right after the placeholder:
 //   <div class="col-md-4 pt-5" id="site-sidebar"></div>
 //   <script src="/js/sidebar.js"></script>
@@ -12,23 +13,6 @@
     var slot = document.getElementById('site-sidebar');
     if (!slot) return;
 
-    function normalise(path) {
-        return path.replace(/index\.html$/, '').replace(/\/+$/, '') || '/';
-    }
-
-    function markActive() {
-        var here = normalise(location.pathname);
-        var links = slot.querySelectorAll('a.menulink');
-        for (var i = 0; i < links.length; i++) {
-            var href = links[i].getAttribute('href');
-            if (!href || href.charAt(0) !== '/') continue;
-            var target = normalise(href);
-            // "/blog" also covers every post under /blog/.
-            var active = target === '/' ? here === '/' : (here === target || here.indexOf(target + '/') === 0);
-            links[i].classList.toggle('active', active);
-        }
-    }
-
     var cropLoaded = false;
     function loadCrop() {
         if (cropLoaded) return;
@@ -40,7 +24,6 @@
 
     function show(html) {
         slot.innerHTML = html;
-        markActive();
         loadCrop();
     }
 
@@ -59,7 +42,6 @@
                 if (cached) {
                     // Menu changed since it was cached: swap it, then redo the crop.
                     slot.innerHTML = html;
-                    markActive();
                     window.dispatchEvent(new Event('resize'));
                 } else {
                     show(html);

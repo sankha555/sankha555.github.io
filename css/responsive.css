@@ -126,8 +126,3 @@ img {
         max-height: 50vh;
     }
 }
-
-/* Link of the current page in the shared menu (js/sidebar.js sets it) */
-.menulink.active {
-    font-weight: 400;
-}
