@@ -7,3 +7,6 @@ I intend to use this page as an index-cum-journal of papers and other academic r
 
 ## Numerical Precision and ML
 - [Why LLM inference is non-deterministic?](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)
+
+## ML Security
+- [LLM Transparency does not imply Safe and Trustable AI](https://arxiv.org/pdf/2610.35199)
